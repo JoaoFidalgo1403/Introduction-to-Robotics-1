@@ -1,0 +1,98 @@
+<launch>
+  <!-- Arguments -->
+  <arg name="model" default="waffle_pi"/>
+  <arg name="bag_name" default="fixed_slam_easy"/>
+  <arg name="map_file" default="$(find turtlebot3_datasets)/data/map.yaml"/>
+  <arg name="move_forward_only" default="false"/>
+
+  <!-- Turtlebot3 -->
+  <include file="$(find turtlebot3_bringup)/launch/turtlebot3_remote.launch">
+    <arg name="model" value="$(arg model)" />
+  </include>
+
+  <!-- Map server -->
+  <node pkg="map_server" name="map_server" type="map_server" args="$(arg map_file)"/>
+
+  <!-- TF -->
+  <node pkg="tf2_ros" type="static_transform_publisher" name="mocap_map_transform" args="0.934 1.34 -0.023 0.001 -0.003 0.737 0.676 mocap map"/>
+  
+
+  <node pkg="turtlebot3_datasets" type="mocap_to_gt_publisher.py" name="mocap_to_gt_publisher" output="screen"/>
+  <node pkg="turtlebot3_datasets" type="gt_to_odom_converter.py" name="gt_to_odom_converter_publisher" output="screen"/>
+  <node pkg="topic_tools" type="throttle" name="throttle_gt" args="messages /gt_odom 1.0 /throttled_gt"/>
+
+
+    
+  <!-- ROSBAG -->
+  <param name="/use_sim_time" value="true"/>
+  <node pkg="rosbag" type="play" name="rosbag_player" 
+          args="--clock $(find turtlebot3_datasets)/data/$(arg bag_name).bag"/>
+
+
+  <!-- EKF robot localization -->
+  <node pkg="robot_localization" type="ekf_localization_node" name="robot_localization_ekf_node_odom" clear_params="true">
+    <param name="frequency" value="60"/>
+    <param name="sensor_timeout" value="0.1"/>
+    <param name="two_d_mode" value="true"/>
+    <param name="publish_tf" value="true"/>
+    <param name="map_frame" value="map"/>
+    <param name="odom_frame" value="odom"/>
+    <param name="base_link_frame" value="base_link"/>
+    <param name="world_frame" value="map"/>
+    
+    <param name="odom0" value="odom" />
+    <rosparam param="odom0_config">
+       [false, false, false,  
+        false, false, false,
+        false, false, false, 
+        false, false, false,
+        false, false, false]</rosparam>
+    <param name="odom0_relative" value="false"/>
+
+    <param name="imu0" value="imu" />
+    <rosparam param="imu0_config">
+      [false, false, false,  
+        false, false, true,
+        false, false, false, 
+        false, false, true,  
+        false, false, true] </rosparam>
+    <param name="imu0_relative" value="true"/>
+
+    <param name="odom1" value="throttled_gt" />
+    <rosparam param="odom1_config">
+       [true, true, false,  
+        false, false, false,
+        false, false, false, 
+        false, false, false,
+        false, false, false]</rosparam>
+    <param name="odom1_relative" value="false"/>
+
+    <rosparam param="initial_state">
+       [0.0, 0.0, 0.0,
+       0.0, 0.0, 0.0,
+       0.0, 0.0, 0.0,
+       0.0, 0.0, 0.0,
+       0.0, 0.0, 0.0]</rosparam>
+
+  </node>
+
+
+  <!-- Ground Truth Path (for visualization) -->
+  <node pkg="turtlebot3_datasets" type="ground_truth_path.py" name="ground_truth_path_node" output="screen"/>
+
+  <!-- Estimated Path (for visualization) -->
+  <node pkg="turtlebot3_datasets" type="estimated_path.py" name="estimated_path_node" output="screen"/> 
+  <node pkg="robot_localization" type="navsat_transform_node" name="estimated_path_publisher">
+    <param name="publish_filtered_gps" value="true"/>
+    <remap from="/odometry/filtered" to="/estimated_path"/>
+  </node>
+
+  <!--  Position error publisher -->
+  <node pkg="turtlebot3_datasets" type="calculate_error.py" name="error_calculation_node" output="screen">
+      <param name="gt_frame" value="mocap_laser_link"/>
+      <param name="est_frame" value="base_scan"/>
+  </node> 
+
+  <!-- rviz -->
+  <node pkg="rviz" type="rviz" name="rviz" args="-d $(find turtlebot3_datasets)/rviz/EKF_config.rviz" required="true"/>
+</launch>
