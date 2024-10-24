@@ -43,10 +43,10 @@
     <param name="odom0" value="odom" />
     <rosparam param="odom0_config">
        [true, true, false,  
-        false, false, false,
+        false, false, true,
         true, true, false, 
-        false, false, false,
-        true, true, false]</rosparam>
+        false, false, true,
+        true, true, true]</rosparam>
     <param name="odom0_relative" value="false"/>
 
     <param name="imu0" value="imu" />
@@ -60,7 +60,7 @@
 
     <param name="odom1" value="throttled_gt" />
     <rosparam param="odom1_config">
-       [true, true, false,  
+       [false, false, false,  
         false, false, false,
         false, false, false, 
         false, false, false,

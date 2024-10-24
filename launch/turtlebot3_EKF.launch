@@ -18,8 +18,8 @@
   
 
   <node pkg="turtlebot3_datasets" type="mocap_to_gt_publisher.py" name="mocap_to_gt_publisher" output="screen"/>
-  <node pkg="turtlebot3_datasets" type="gt_to_odom_converter.py" name="gt_to_odom_converter_publisher" output="screen"/>
-  <node pkg="topic_tools" type="throttle" name="throttle_gt" args="messages /gt_odom 1.0 /throttled_gt"/>
+  <node pkg="turtlebot3_datasets" type="gt_to_pose_converter.py" name="gt_to_pose_converter_publisher" output="screen"/>
+  <node pkg="topic_tools" type="throttle" name="throttle_gt" args="messages /pose 1.0 /throttled_gt"/>
 
 
     
@@ -58,14 +58,14 @@
         false, false, true] </rosparam>
     <param name="imu0_relative" value="true"/>
 
-    <param name="odom1" value="throttled_gt" />
-    <rosparam param="odom1_config">
+    <param name="pose0" value="throttled_gt" />
+    <rosparam param="pose0_config">
        [true, true, false,  
-        false, false, false,
+        false, false, true,
         false, false, false, 
-        false, false, false,
-        false, false, false]</rosparam>
-    <param name="odom1_relative" value="false"/>
+        false, false, true,
+        false, false, true]</rosparam>
+    <param name="pose0_relative" value="false"/>
 
     <rosparam param="initial_state">
        [0.0, 0.0, 0.0,
