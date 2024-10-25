@@ -1,7 +1,7 @@
 <launch>
   <!-- Arguments -->
   <arg name="model" default="waffle_pi"/>
-  <arg name="bag_name" default="2024-10-04-13-09-34"/>
+  <arg name="bag_name" default="4waypoint"/>
   <arg name="map_file" default="$(find turtlebot3_datasets)/data/my_map.yaml"/>
   <arg name="move_forward_only" default="false"/>
 
@@ -23,8 +23,8 @@
 
   <!-- AMCL -->
   <include file="$(find turtlebot3_navigation)/launch/amcl.launch">
-    <arg name="initial_pose_x" value="-1.5"/> <!-- Set X coordinate -->
-    <arg name="initial_pose_y" value="-2.43"/> <!-- Set Y coordinate -->
+    <arg name="initial_pose_x" value="3.12"/> <!-- Set X coordinate -->
+    <arg name="initial_pose_y" value="-2.95"/> <!-- Set Y coordinate -->
     <arg name="initial_pose_a" value="0.0"/> <!-- Set orientation (yaw in radians) -->
   </include>
 
